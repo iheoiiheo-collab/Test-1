@@ -1,0 +1,124 @@
+local player = game.Players.LocalPlayer
+local uis = game:GetService("UserInputService")
+local rs = game:GetService("RunService")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "FlyGuiSystem"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = game.CoreGui
+
+local toggleMenuBtn = Instance.new("TextButton")
+toggleMenuBtn.Size = UDim2.new(0, 50, 0, 50)
+toggleMenuBtn.Position = UDim2.new(0, 10, 0.4, 0)
+toggleMenuBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+toggleMenuBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
+toggleMenuBtn.Text = "UI"
+toggleMenuBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleMenuBtn.TextScaled = true
+toggleMenuBtn.Parent = screenGui
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 220, 0, 160)
+mainFrame.Position = UDim2.new(0, 70, 0.4, 0)
+mainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+mainFrame.BorderSizePixel = 0
+mainFrame.Visible = true
+mainFrame.Parent = screenGui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 35)
+title.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+title.Text = "FLY SYSTEM"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextScaled = true
+title.Parent = mainFrame
+
+local flyToggle = Instance.new("TextButton")
+flyToggle.Size = UDim2.new(0.9, 0, 0, 40)
+flyToggle.Position = UDim2.new(0.05, 0, 0, 45)
+flyToggle.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+flyToggle.Text = "FLY: OFF"
+flyToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+flyToggle.TextScaled = true
+flyToggle.Parent = mainFrame
+
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(0.9, 0, 0, 40)
+speedBox.Position = UDim2.new(0.05, 0, 0, 95)
+speedBox.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+speedBox.Text = "50"
+speedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedBox.PlaceholderText = "Speed"
+speedBox.TextScaled = true
+speedBox.Parent = mainFrame
+
+local menuOpen = true
+toggleMenuBtn.MouseButton1Click:Connect(function()
+    menuOpen = not menuOpen
+    mainFrame.Visible = menuOpen
+end)
+
+local flying = false
+local bv, bg
+local cam = workspace.CurrentCamera
+
+flyToggle.MouseButton1Click:Connect(function()
+    flying = not flying
+    local char = player.Character
+    if not char then return end
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if not hrp or not hum then return end
+
+    if flying then
+        flyToggle.Text = "FLY: ON"
+        flyToggle.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+        hum.PlatformStand = true
+
+        bv = Instance.new("BodyVelocity")
+        bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        bv.Velocity = Vector3.new(0, 0, 0)
+        bv.Parent = hrp
+
+        bg = Instance.new("BodyGyro")
+        bg.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+        bg.CFrame = hrp.CFrame
+        bg.Parent = hrp
+
+        task.spawn(function()
+            while flying do
+                rs.RenderStepped:Wait()
+                local speed = tonumber(speedBox.Text) or 50
+                local moveDir = Vector3.new(0, 0, 0)
+
+                if uis:IsKeyDown(Enum.KeyCode.W) then
+                    moveDir = moveDir + cam.CFrame.LookVector
+                end
+                if uis:IsKeyDown(Enum.KeyCode.S) then
+                    moveDir = moveDir - cam.CFrame.LookVector
+                end
+                if uis:IsKeyDown(Enum.KeyCode.A) then
+                    moveDir = moveDir - cam.CFrame.RightVector
+                end
+                if uis:IsKeyDown(Enum.KeyCode.D) then
+                    moveDir = moveDir + cam.CFrame.RightVector
+                end
+                if uis:IsKeyDown(Enum.KeyCode.Space) then
+                    moveDir = moveDir + Vector3.new(0, 1, 0)
+                end
+                if uis:IsKeyDown(Enum.KeyCode.LeftControl) then
+                    moveDir = moveDir - Vector3.new(0, 1, 0)
+                end
+
+                bv.Velocity = moveDir * speed
+                bg.CFrame = cam.CFrame
+            end
+        end)
+    else
+        flyToggle.Text = "FLY: OFF"
+        flyToggle.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+        hum.PlatformStand = false
+        if bv then bv:Destroy() end
+        if bg then bg:Destroy() end
+    end
+end)
