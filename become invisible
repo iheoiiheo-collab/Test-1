@@ -1,0 +1,52 @@
+-- Invisible Script: Hide Character, Name, and Held Items
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+
+-- ฟังก์ชันสำหรับซ่อน Parts และ Accessories ทั้งหมด
+local function makeInvisible(char)
+    -- ซ่อนทุกอย่างในตัวละคร (BasePart, Decal, MeshPart)
+    for _, child in pairs(char:GetDescendants()) do
+        if child:IsA("BasePart") or child:IsA("Decal") then
+            child.Transparency = 1
+        elseif child:IsA("BillboardGui") or child:IsA("SurfaceGui") then
+            child.Enabled = false -- ปิดการแสดงผลชื่อหรือ UI บนหัว
+        end
+    end
+    
+    -- ซ่อน Name Tag ของระบบ Roblox
+    local humanoid = char:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+    end
+end
+
+-- ซ่อนตัวละครปัจจุบัน
+makeInvisible(Character)
+
+-- ซ่อน Item / Tool ตอนถือในมือ
+local function hideTools(child)
+    if child:IsA("Tool") then
+        task.wait(0.05) -- รอให้ Tool โหลดเข้าตัวละครเรียบร้อยก่อน
+        for _, part in pairs(child:GetDescendants()) do
+            if part:IsA("BasePart") or part:IsA("Decal") then
+                part.Transparency = 1
+            elseif part:IsA("BillboardGui") or part:IsA("SurfaceGui") then
+                part.Enabled = false
+            end
+        end
+    end
+end
+
+-- ตรวจจับเมื่อมีการถือ Item ใหม่ๆ
+Character.ChildAdded:Connect(hideTools)
+
+-- กรณีสปอว์นใหม่ให้ทำงานอัตโนมัติ
+LocalPlayer.CharacterAdded:Connect(function(newChar)
+    Character = newChar
+    task.wait(0.5)
+    makeInvisible(newChar)
+    newChar.ChildAdded:Connect(hideTools)
+end)
+
+print("Invisibility Activated! หายตัว+ซ่อนชื่อ+ซ่อนของ เรียบร้อยแล้วมึง!")
