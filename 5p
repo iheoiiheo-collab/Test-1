@@ -1,0 +1,64 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- 1. Create ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SpeedToggleGui"
+screenGui.ResetOnSpawn = false -- Keeps the UI visible after respawning
+screenGui.Parent = playerGui
+
+-- 2. Create Toggle Button (TextButton)
+local toggleButton = Instance.new("TextButton")
+toggleButton.Name = "SpeedButton"
+toggleButton.Size = UDim2.new(0, 160, 0, 50)
+toggleButton.Position = UDim2.new(0.05, 0, 0.4, 0) -- Initial position on screen
+toggleButton.BackgroundColor3 = Color3.fromRGB(220, 50, 50) -- Red (OFF)
+toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleButton.TextSize = 18
+toggleButton.Font = Enum.Font.SourceSansBold
+toggleButton.Text = "Speed: OFF (16)"
+toggleButton.Parent = screenGui
+
+-- Make the button draggable around the screen
+toggleButton.Active = true
+toggleButton.Draggable = true
+
+-- 3. Configuration Variables
+local isSpeedOn = false
+local NORMAL_SPEED = 16
+local FAST_SPEED = 50
+
+-- Function to safely fetch the Humanoid object
+local function getHumanoid()
+    local character = player.Character or player.CharacterAdded:Wait()
+    return character:WaitForChild("Humanoid")
+end
+
+-- Function to update speed and button appearance
+local function updateSpeed()
+    local humanoid = getHumanoid()
+    if humanoid then
+        if isSpeedOn then
+            humanoid.WalkSpeed = FAST_SPEED
+            toggleButton.Text = "Speed: ON (50)"
+            toggleButton.BackgroundColor3 = Color3.fromRGB(50, 200, 50) -- Green
+        else
+            humanoid.WalkSpeed = NORMAL_SPEED
+            toggleButton.Text = "Speed: OFF (16)"
+            toggleButton.BackgroundColor3 = Color3.fromRGB(220, 50, 50) -- Red
+        end
+    end
+end
+
+-- 4. Listen for Button Clicks (Toggle Event)
+toggleButton.MouseButton1Click:Connect(function()
+    isSpeedOn = not isSpeedOn -- Toggle status (true/false)
+    updateSpeed()
+end)
+
+-- 5. Re-apply speed status when character respawns
+player.CharacterAdded:Connect(function()
+    task.wait(0.5)
+    updateSpeed()
+end)
