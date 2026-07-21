@@ -1,0 +1,114 @@
+-- Clear old GUI it it already exists
+ifgame.CoreGui:FindFirstChild("MyPlayerInspector") then
+    game.CoreGui.MyPlayerInspector:Destroy()
+end
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Create Main ifui = Instance.new("ScreenGui")
+ScreenGui.Name = "MyPlayerInspector"
+ScreenGui.Parent = game.CoreGui
+
+-- Main Frame
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 420, 0, 300)
+MainFrame.Position = UDim2.new(0.5, -210, 0.5, -150)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+-- Title Bar
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 35)
+Title.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+Title.Text = " Server Player Inspector"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 15
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = MainFrame
+
+-- Close Button (X)
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 35, 0, 35)
+CloseBtn.Position = UDim2.new(1, -35, 0, 0)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 14
+CloseBtn.Parent = MainFrame
+CloseBtn.MouseButton1Click:Connect(functiConnect  ScreenGui:Destroy()
+end)
+
+-- Player List ScrollingFrame (Left)
+local ScrollingFrame = Instance.new("ScrollingFrame")
+ScrollingFrame.Size = UDim2.new(0, 160, 0, 250)
+ScrollingFrame.Position = UDim2.new(0, 10, 0, 45)
+ScrollingFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+ScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+ScrollingFrame.Parent = MainFrame
+
+local UIListLayout = Instance.new("UIListLayout")
+UIListLayout.Parent = ScrollingFrame
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout.Padding = UDim.new(0, 4)
+
+-- Info Display Frame Display
+local InfoFrame = Instance.new("Frame")
+InfoFrame.Size = UDim2.new(0, 230, 0, 250)
+InfoFrame.Position = UDim2.new(0, 180, 0, 45)
+InfoFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+InfoFrame.Parent = MainFrame
+
+local InfoLabel = Instance.new("TextLabel")
+InfoLabel.Size = UDim2.new(1, -16, 1, -16)
+InfoLabel.Position = UDim2.new(0, 8, 0, 8)
+InfoLabel.BackgroundTransparency = 1
+InfoLabel.Text = "<- Click a player on the left to view details."
+InfoLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+InfoLabel.TextSize = 13
+InfoLabel.TextWrapped = true
+InfoLabel.TextXAlignment = Enum.TextXAlignment.Left
+InfoLabel.TextYAlignment = Enum.TextYAlignment.Top
+InfoLabel.Parent = InfoFrame
+
+-- Function to update player list
+loplayernInfoFrameereshListln Refresfor child inipairs(ScrollingFrame:GetChildren()) do
+   GetChildrenld:IsA("TextButton") then
+ then       child:Destroy()
+        end
+  endnd
+
+    forendplr iendpairs(Players:GetPlayers()) do
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(1, -6, 0, 30)
+        btn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
+        btn.Text = " " .. plr.Name
+        btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        btn.TextSize = 13
+        btn.TextXAlignment = Enum.TextXAlignment.Left
+        btn.Parent = ScrollingFrame
+
+        btn.MouseButton1Click:Connectfunction()
+            local accAge = "Unknown"
+            Unknownunction()
+                accAge = tostring(plr.AccountAge) .. " Days (~" .. math.floor(plr.AccountAge / 365) .. " Years)"
+            end)
+            
+            InfoLabel.Text = string.format(
+                "Display Name: %s\nUsername: %s\nID: %s\nAccount Age: %s\n\nStatus: Online in Server",
+                plr.DisplayName, plr.Name, tostring(plr.UserId), accAge
+            )
+        end)
+    end
+    ScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, #Players:GetPlayers() * 34)
+end
+
+RefreshList()
+Players.PlayerAdded:Connect(RefreshList)
+Players.PlayerRemoving:Connect(RefreshList)
+
+print("Player Inspector Script Loaded Successfully!")
+                                          
